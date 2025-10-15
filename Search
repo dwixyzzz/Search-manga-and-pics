@@ -1,0 +1,66 @@
+import React, { useState, useEffect } from "react"; import { motion } from "framer-motion"; import { Moon, Sun, Search } from "lucide-react";
+
+export default function App() { const [dark, setDark] = useState(true); const [loading, setLoading] = useState(false); const [query, setQuery] = useState(""); const [results, setResults] = useState([]);
+
+const toggleTheme = () => setDark(!dark);
+
+const searchManga = async () => { if (!query.trim()) return; setLoading(true); try { const res = await fetch(https://api.mangadex.org/manga?title=${query}); const data = await res.json(); setResults(data.data || []); } catch (err) { console.error(err); } setLoading(false); };
+
+useEffect(() => { document.body.className = dark ? "bg-gray-900 text-white" : "bg-white text-black"; }, [dark]);
+
+return ( <div className="min-h-screen flex flex-col items-center p-6"> <header className="flex w-full justify-between items-center mb-6"> <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 text-transparent bg-clip-text"> Engine Search Manga </h1> <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-gray-700 transition"> {dark ? <Sun size={20} /> : <Moon size={20} />} </button> </header>
+
+<div className="w-full max-w-lg flex gap-2 mb-4">
+    <input
+      type="text"
+      placeholder="Cari judul manga..."
+      className="flex-grow p-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+    />
+    <button
+      onClick={searchManga}
+      className="bg-gradient-to-r from-blue-500 to-purple-500 px-4 py-2 rounded-lg flex items-center gap-1 hover:opacity-90"
+    >
+      <Search size={18} /> Cari
+    </button>
+  </div>
+
+  {loading ? (
+    <motion.div
+      className="flex flex-col items-center mt-10"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      {/* Ganti SVG ini sama logo kucing lo nanti */}
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-pulse text-purple-400">
+        <path d="M12 2C10 5 6 5 4 8c-1.5 2.5-1 5 2 6s5 2 6 4 4-1 6-2 3-4 2-6c-2-3-6-3-8-8z" />
+      </svg>
+      <p className="mt-2 text-gray-400 text-sm">Mencari meownga...</p>
+    </motion.div>
+  ) : (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 w-full max-w-5xl">
+      {results.map((manga) => (
+        <motion.div
+          key={manga.id}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="p-3 rounded-xl bg-gray-800 hover:bg-gray-700 transition cursor-pointer"
+        >
+          <h2 className="font-semibold text-sm mb-1 line-clamp-2">{manga.attributes?.title?.en || 'No Title'}</h2>
+          <button
+            className="text-xs text-blue-400 hover:text-purple-400"
+            onClick={() => navigator.clipboard.writeText(`https://mangadex.org/title/${manga.id}`)}
+          >
+            Salin Link
+          </button>
+        </motion.div>
+      ))}
+    </div>
+  )}
+</div>
+
+); }
+
